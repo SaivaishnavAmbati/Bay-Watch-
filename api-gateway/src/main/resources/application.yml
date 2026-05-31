@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
+  profiles:
+    active: dev
+
+jwt:
+  secret: ${JWT_SECRET:default_jwt_secret_32_characters_long}

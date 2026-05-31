@@ -1,0 +1,73 @@
+server:
+  port: 8180
+
+spring:
+  application:
+    name: DOCUMENT-SERVICE
+  datasource:
+    url: jdbc:mysql://localhost:3306/reconciliation_document_db?createDatabaseIfNotExist=true
+    username: root
+    password: 6303
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+
+eureka:
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+    hostname: localhost
+    instance-id: document-service:${server.port}
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+    register-with-eureka: true
+    fetch-registry: true
+
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+    enabled: true
+
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
+
+
+#cloud:
+#  aws:
+#    credentials:
+#      access-key: ${ACCESS_KEY:}
+#      secret-key: ${SECRET_KEY:}
+#    region:
+#      static: ap-south-2
+
+aws:
+  access-key: ${ACCESS_KEY}
+  secret-key: ${SECRET_KEY}
+  region: ${AWS_REGION:ap-south-2}
+
+  bucket:
+    name: ${AWS_BUCKET_NAME:reconciliation-bucket1}
+#
+#  s3:
+#    endpoint: ${AWS_S3_ENDPOINT:}
+#    path-style-access: ${AWS_S3_PATH_STYLE_ACCESS:false}
+
+
+fileupload:
+  events:
+    topic: ${FILEUPLOAD_EVENTS_TOPIC:file-upload-events}
