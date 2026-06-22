@@ -39,8 +39,8 @@ class ReconciliationServiceApplicationTests {
 			Long resultCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM reconciliation_result", Long.class);
 			System.out.println("DEBUG_DB: reconciliation_result count: " + resultCount);
 			if (resultCount > 0) {
-				List<Map<String, Object>> sample = jdbcTemplate.queryForList("SELECT * FROM reconciliation_result LIMIT 5");
-				System.out.println("DEBUG_DB: Sample reconciliation results: " + sample);
+				List<Map<String, Object>> breakdown = jdbcTemplate.queryForList("SELECT reconciliation_status, COUNT(*) as cnt FROM reconciliation_result GROUP BY reconciliation_status");
+				System.out.println("DEBUG_DB: Status breakdown: " + breakdown);
 			}
 		} catch (Exception e) {
 			System.out.println("DEBUG_DB: Error querying reconciliation_result: " + e.getMessage());
@@ -93,3 +93,5 @@ class ReconciliationServiceApplicationTests {
 	}
 
 }
+
+

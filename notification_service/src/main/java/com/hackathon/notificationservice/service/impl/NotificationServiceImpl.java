@@ -4,10 +4,13 @@ import com.hackathon.notificationservice.dto.NotificationRequest;
 import com.hackathon.notificationservice.model.NotificationLog;
 import com.hackathon.notificationservice.repository.NotificationRepository;
 import com.hackathon.notificationservice.service.NotificationService;
+import com.hackathon.notificationservice.util.EmailTemplateHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.mail.SimpleMailMessage;
+import jakarta.mail.internet.MimeMessage;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -23,12 +26,24 @@ public class NotificationServiceImpl implements NotificationService {
     public void sendEmail(NotificationRequest request) {
 
         try {
-            SimpleMailMessage mail = new SimpleMailMessage();
-            mail.setTo(request.getEmail());
-            mail.setSubject(request.getSubject());
-            mail.setText(request.getMessage());
+            MimeMessage message = mailSender.createMimeMessage();
+            // set multipart to true to support attachments
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            mailSender.send(mail);
+            helper.setTo(request.getEmail());
+            helper.setSubject(request.getSubject());
+            
+            String htmlContent = EmailTemplateHelper.wrapWithHtmlTemplate(request.getSubject(), request.getMessage());
+            helper.setText(htmlContent, true);
+
+            // Add attachment if present
+            if (request.getAttachmentBytes() != null && request.getAttachmentBytes().length > 0) {
+                String fileName = request.getAttachmentFileName() != null ? request.getAttachmentFileName() : "attachment.csv";
+                helper.addAttachment(fileName, new ByteArrayResource(request.getAttachmentBytes()));
+                log.info("Attaching file {} to email", fileName);
+            }
+
+            mailSender.send(message);
 
             repository.save(
                     NotificationLog.builder()

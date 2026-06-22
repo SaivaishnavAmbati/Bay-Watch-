@@ -144,6 +144,10 @@ public class ReconciliationProcessor
                             bankTransaction.getSourceSystem()
                     )
 
+                    .bankAmount(
+                            bankTransaction.getAmount()
+                    )
+
                     .reconciledAt(
                             reconciledTime
                     )
@@ -229,6 +233,10 @@ public class ReconciliationProcessor
                             bankTransaction.getSourceSystem()
                     )
 
+                    .bankAmount(
+                            bankTransaction.getAmount()
+                    )
+
                     .reconciledAt(
                             reconciledTime
                     )
@@ -283,6 +291,10 @@ public class ReconciliationProcessor
                             bankTransaction.getSourceSystem()
                     )
 
+                    .bankAmount(
+                            bankTransaction.getAmount()
+                    )
+
                     .reconciledAt(
                             reconciledTime
                     )
@@ -328,6 +340,10 @@ public class ReconciliationProcessor
 
                 .sourceSystem(
                         bankTransaction.getSourceSystem()
+                )
+
+                .bankAmount(
+                        bankTransaction.getAmount()
                 )
 
                 .reconciledAt(

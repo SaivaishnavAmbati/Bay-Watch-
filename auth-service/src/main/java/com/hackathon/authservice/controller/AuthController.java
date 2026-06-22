@@ -78,9 +78,7 @@ public class AuthController {
     public String sendLoginOtp(@Valid @RequestBody EmailRequest req) {
         String email = req.getEmail().trim().toLowerCase();
 
-        if (!userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("No user found with email: " + email);
-        }
+        authService.checkUserActiveByEmail(email);
 
         String otp = otpService.generateAndSaveOtpForLogin(email);
         emailService.sendOtpMail(email, otp, "LOGIN");

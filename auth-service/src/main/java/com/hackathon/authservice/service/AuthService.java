@@ -2,6 +2,7 @@ package com.hackathon.authservice.service;
 
 import com.hackathon.authservice.client.UserServiceClient;
 import com.hackathon.authservice.client.dto.UserCreateFromAuthRequest;
+import com.hackathon.authservice.client.dto.UserResponseDTO;
 import com.hackathon.authservice.dto.AuthResponse;
 import com.hackathon.authservice.dto.LoginRequest;
 import com.hackathon.authservice.entity.OtpEntity;
@@ -72,6 +73,28 @@ public class AuthService {
         }
     }
 
+    private void verifyUserIsActive(User user) {
+        if (userServiceEnabled) {
+            try {
+                UserResponseDTO userProfile = userServiceClient.getUserById(user.getId());
+                if (userProfile != null && Boolean.FALSE.equals(userProfile.getIsActive())) {
+                    throw new RuntimeException("User account is disabled.");
+                }
+            } catch (RuntimeException e) {
+                if (e.getMessage() != null && e.getMessage().contains("User account is disabled")) {
+                    throw e;
+                }
+                throw new RuntimeException("Authentication failed: Unable to verify user status.", e);
+            }
+        }
+    }
+
+    public void checkUserActiveByEmail(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("No user found with email: " + email));
+        verifyUserIsActive(user);
+    }
+
     public AuthResponse loginWithPassword(LoginRequest req) {
         Authentication auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(req.getEmail(), req.getPassword())
@@ -84,6 +107,8 @@ public class AuthService {
         User user = userRepository.findByEmail(req.getEmail())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
+        verifyUserIsActive(user);
+
         String token = jwtUtil.generateToken(user.getId(), user.getEmail(), user.getRole());
         return new AuthResponse(token, user.getId(), user.getEmail(), user.getRole());
     }
@@ -91,6 +116,8 @@ public class AuthService {
     public AuthResponse issueTokenForEmail(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + email));
+
+        verifyUserIsActive(user);
 
         String token = jwtUtil.generateToken(user.getId(), user.getEmail(), user.getRole());
         return new AuthResponse(token, user.getId(), user.getEmail(), user.getRole());

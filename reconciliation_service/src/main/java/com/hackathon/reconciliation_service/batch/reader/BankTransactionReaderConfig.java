@@ -47,14 +47,29 @@ public class BankTransactionReaderConfig {
         java.time.LocalDateTime startDate = date.atStartOfDay();
         java.time.LocalDateTime endDate = date.plusDays(1).atStartOfDay();
 
-        reader.setQueryString(
-                "SELECT b FROM BankTransaction b " +
-                        "WHERE b.sourceSystem = :sourceSystem AND b.timestamp >= :startDate " +
-                        "AND b.timestamp < :endDate AND b.id >= :minId AND b.id <= :maxId ORDER BY b.id"
-        );
+        boolean queryAll = "ALL".equalsIgnoreCase(effSourceSystem)
+                || "AllBanks".equalsIgnoreCase(effSourceSystem)
+                || "ALL_BANKS".equalsIgnoreCase(effSourceSystem)
+                || "All_Banks".equalsIgnoreCase(effSourceSystem);
+
+        if (queryAll) {
+            reader.setQueryString(
+                    "SELECT b FROM BankTransaction b " +
+                            "WHERE b.timestamp >= :startDate " +
+                            "AND b.timestamp < :endDate AND b.id >= :minId AND b.id <= :maxId ORDER BY b.id"
+            );
+        } else {
+            reader.setQueryString(
+                    "SELECT b FROM BankTransaction b " +
+                            "WHERE b.sourceSystem = :sourceSystem AND b.timestamp >= :startDate " +
+                            "AND b.timestamp < :endDate AND b.id >= :minId AND b.id <= :maxId ORDER BY b.id"
+            );
+        }
 
         Map<String, Object> params = new HashMap<>();
-        params.put("sourceSystem", effSourceSystem);
+        if (!queryAll) {
+            params.put("sourceSystem", effSourceSystem);
+        }
         params.put("startDate", startDate);
         params.put("endDate", endDate);
         if (minId != null) params.put("minId", minId);

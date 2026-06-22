@@ -1,6 +1,7 @@
-package com.hackathon.batch_orchestrator_service.quartz;
+package com.hackathon.Batch_Orchestrator_Service.quartz;
 
-import com.hackathon.batch_orchestrator_service.service.OrchestratorService;
+
+import com.hackathon.Batch_Orchestrator_Service.service.OrchestratorService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.quartz.Job;

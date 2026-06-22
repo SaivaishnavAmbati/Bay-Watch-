@@ -48,6 +48,7 @@ public class FileUploadEventsListener {
             Long sizeBytes = event.has("sizeBytes") ? event.get("sizeBytes").asLong() : null;
             String sourceSystem = event.has("sourceSystem") && !event.get("sourceSystem").isNull() ? event.get("sourceSystem").asText() : null;
             String businessDate = event.has("businessDate") && !event.get("businessDate").isNull() ? event.get("businessDate").asText() : null;
+            Long userId = event.has("userId") ? event.get("userId").asLong() : null;
 
             if (documentId == null || bucket == null || key == null) {
                 log.warn("Ignoring FILE_UPLOADED event with missing documentId/bucket/key: {}", message);
@@ -84,6 +85,7 @@ public class FileUploadEventsListener {
                     .addString("businessDate", businessDate == null ? "" : businessDate)
                     .addString("sha256", sha256 == null ? "" : sha256)
                     .addLong("sizeBytes", sizeBytes == null ? 0L : sizeBytes)
+                    .addLong("userId", userId == null ? 1L : userId)
                     .toJobParameters();
 
             jobLauncher.run(ingestionJob, jobParams);

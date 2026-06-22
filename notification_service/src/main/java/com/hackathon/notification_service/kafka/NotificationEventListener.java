@@ -16,7 +16,7 @@ public class NotificationEventListener {
     private final EmailNotificationService emailService;
     private final SmsNotificationService smsService;
 
-    @Value("${admin.email:admin@payr.com}")
+    @Value("${admin.email:${spring.mail.username:vaishnavsai123@gmail.com}}")
     private String adminEmail;
 
     @Value("${admin.phone:+1234567890}")
