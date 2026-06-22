@@ -47,6 +47,9 @@ public class ReconciliationResult {
     @Column(name = "source_system")
     private String sourceSystem;
 
+    @Column(name = "bank_amount")
+    private java.math.BigDecimal bankAmount;
+
     @Column(name = "reconciled_at")
     private LocalDateTime reconciledAt;
 

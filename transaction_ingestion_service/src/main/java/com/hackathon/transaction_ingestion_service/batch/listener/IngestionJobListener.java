@@ -69,6 +69,7 @@ public class IngestionJobListener implements JobExecutionListener {
                 Long documentId = jobExecution.getJobParameters().getLong("documentId");
                 String bucketName = jobExecution.getJobParameters().getString("bucketName");
                 String s3Key = jobExecution.getJobParameters().getString("s3Key");
+                Long userId = jobExecution.getJobParameters().getLong("userId");
 
                 Map<String, Object> payload = new HashMap<>();
                 payload.put("jobName", jobName);
@@ -78,6 +79,7 @@ public class IngestionJobListener implements JobExecutionListener {
                 payload.put("documentId", documentId);
                 payload.put("bucketName", bucketName);
                 payload.put("s3Key", s3Key);
+                payload.put("userId", userId == null ? 1L : userId);
 
                 String message = objectMapper.writeValueAsString(payload);
                 kafkaTemplate.send("transactions-ingested", message);

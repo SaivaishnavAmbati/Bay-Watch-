@@ -31,6 +31,7 @@ public class TransactionsIngestedListener {
             JsonNode event = objectMapper.readTree(message);
             String sourceSystem = event.has("sourceSystem") ? event.get("sourceSystem").asText() : null;
             String businessDate = event.has("businessDate") ? event.get("businessDate").asText() : null;
+            Long userId = event.has("userId") ? event.get("userId").asLong() : null;
 
             if (sourceSystem == null || businessDate == null) {
                 log.error("Missing sourceSystem or businessDate in transactions-ingested event");
@@ -43,6 +44,7 @@ public class TransactionsIngestedListener {
                     .addLong("startAt", System.currentTimeMillis())
                     .addString("sourceSystem", sourceSystem)
                     .addString("businessDate", businessDate)
+                    .addLong("userId", userId == null ? 1L : userId)
                     .toJobParameters();
 
             jobLauncher.run(reconciliationJob, jobParameters);

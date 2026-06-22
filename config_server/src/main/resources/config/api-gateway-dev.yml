@@ -10,26 +10,13 @@ spring:
         locator:
           enabled: true
 
-      globalcors:
-        corsConfigurations:
-          '[/**]':
-            allowedOrigins:
-              - http://localhost:8080
-              - http://localhost:4200
-              - http://localhost:3000
-              - http://localhost:5173
-              - http://127.0.0.1:4200
-              - http://127.0.0.1:3000
-              - http://127.0.0.1:5173
-            allowedMethods:
-              - GET
-              - POST
-              - PUT
-              - PATCH
-              - DELETE
-              - OPTIONS
-            allowedHeaders: "*"
-            allowCredentials: true
+      dedupe-headers:
+        strategy: RETAIN_FIRST
+        headers:
+          - Access-Control-Allow-Origin
+          - Access-Control-Allow-Credentials
+
+
 
       routes:
         # ✅ Auth Service

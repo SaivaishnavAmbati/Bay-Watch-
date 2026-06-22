@@ -103,6 +103,7 @@ public class DocumentServiceImpl implements DocumentService {
                 return toDto(saved);
             }
 
+            /*
             s3Client.putObject(
                     PutObjectRequest.builder()
                             .bucket(bucketName)
@@ -111,6 +112,7 @@ public class DocumentServiceImpl implements DocumentService {
                             .build(),
                     RequestBody.empty()
             );
+            */
 
             String s3Url = "s3://" + bucketName + "/" + s3Key;
 
@@ -175,14 +177,15 @@ public class DocumentServiceImpl implements DocumentService {
 
     private void publishUploaded(Document document) {
         String payload = String.format(
-                "{\"eventType\":\"FILE_UPLOADED\",\"documentId\":%d,\"bucket\":\"%s\",\"key\":\"%s\",\"sha256\":\"%s\",\"sizeBytes\":%d,\"sourceSystem\":%s,\"businessDate\":%s}",
+                "{\"eventType\":\"FILE_UPLOADED\",\"documentId\":%d,\"bucket\":\"%s\",\"key\":\"%s\",\"sha256\":\"%s\",\"sizeBytes\":%d,\"sourceSystem\":%s,\"businessDate\":%s,\"userId\":%d}",
                 document.getId(),
                 escapeJson(document.getBucketName()),
                 escapeJson(document.getS3Key()),
                 escapeJson(document.getSha256()),
                 document.getSizeBytes() == null ? 0 : document.getSizeBytes(),
                 document.getSourceSystem() == null ? "null" : "\"" + escapeJson(document.getSourceSystem()) + "\"",
-                document.getBusinessDate() == null ? "null" : "\"" + escapeJson(document.getBusinessDate()) + "\""
+                document.getBusinessDate() == null ? "null" : "\"" + escapeJson(document.getBusinessDate()) + "\"",
+                document.getUserId() != null ? document.getUserId() : 1L
         );
         kafkaTemplate.send(uploadEventsTopic, String.valueOf(document.getId()), payload);
 

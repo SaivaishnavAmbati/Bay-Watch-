@@ -1,6 +1,7 @@
 package com.hackathon.authservice.service;
 
 import com.hackathon.authservice.client.UserServiceClient;
+import com.hackathon.authservice.client.dto.UserResponseDTO;
 import com.hackathon.authservice.dto.AuthResponse;
 import com.hackathon.authservice.dto.LoginRequest;
 import com.hackathon.authservice.entity.OtpEntity;
@@ -152,5 +153,66 @@ class AuthServiceTest {
 
         assertEquals("User not found: notfound@example.com", exception.getMessage());
         log.info("Finished testing issueTokenForEmail: User Not Found scenario");
+    }
+
+    @Test
+    void loginWithPassword_UserDisabled_ShouldThrowException() {
+        log.info("Testing loginWithPassword: User Disabled scenario");
+        org.springframework.test.util.ReflectionTestUtils.setField(authService, "userServiceEnabled", true);
+
+        LoginRequest loginRequest = new LoginRequest();
+        loginRequest.setEmail("test@example.com");
+        loginRequest.setPassword("password");
+
+        Authentication auth = mock(Authentication.class);
+        when(auth.isAuthenticated()).thenReturn(true);
+        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).thenReturn(auth);
+        
+        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(testUser));
+        
+        UserResponseDTO userResponse = new UserResponseDTO();
+        userResponse.setId(1L);
+        userResponse.setEmail("test@example.com");
+        userResponse.setIsActive(false);
+        when(userServiceClient.getUserById(1L)).thenReturn(userResponse);
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> authService.loginWithPassword(loginRequest));
+        assertTrue(exception.getMessage().contains("User account is disabled"));
+        log.info("Finished testing loginWithPassword: User Disabled scenario");
+    }
+
+    @Test
+    void issueTokenForEmail_UserDisabled_ShouldThrowException() {
+        log.info("Testing issueTokenForEmail: User Disabled scenario");
+        org.springframework.test.util.ReflectionTestUtils.setField(authService, "userServiceEnabled", true);
+
+        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(testUser));
+        
+        UserResponseDTO userResponse = new UserResponseDTO();
+        userResponse.setId(1L);
+        userResponse.setEmail("test@example.com");
+        userResponse.setIsActive(false);
+        when(userServiceClient.getUserById(1L)).thenReturn(userResponse);
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> authService.issueTokenForEmail("test@example.com"));
+        assertTrue(exception.getMessage().contains("User account is disabled"));
+        log.info("Finished testing issueTokenForEmail: User Disabled scenario");
+    }
+
+    @Test
+    void checkUserActiveByEmail_UserActive_Success() {
+        log.info("Testing checkUserActiveByEmail: User Active scenario");
+        org.springframework.test.util.ReflectionTestUtils.setField(authService, "userServiceEnabled", true);
+
+        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(testUser));
+        
+        UserResponseDTO userResponse = new UserResponseDTO();
+        userResponse.setId(1L);
+        userResponse.setEmail("test@example.com");
+        userResponse.setIsActive(true);
+        when(userServiceClient.getUserById(1L)).thenReturn(userResponse);
+
+        assertDoesNotThrow(() -> authService.checkUserActiveByEmail("test@example.com"));
+        log.info("Finished testing checkUserActiveByEmail: User Active scenario");
     }
 }

@@ -22,6 +22,9 @@ public class NotificationRequest {
     @NotBlank
     private String notificationType;
 
+    private byte[] attachmentBytes;
+    private String attachmentFileName;
+
     public Long getUserId() {
         return userId;
     }
@@ -60,5 +63,21 @@ public class NotificationRequest {
 
     public void setNotificationType(String notificationType) {
         this.notificationType = notificationType;
+    }
+
+    public byte[] getAttachmentBytes() {
+        return attachmentBytes;
+    }
+
+    public void setAttachmentBytes(byte[] attachmentBytes) {
+        this.attachmentBytes = attachmentBytes;
+    }
+
+    public String getAttachmentFileName() {
+        return attachmentFileName;
+    }
+
+    public void setAttachmentFileName(String attachmentFileName) {
+        this.attachmentFileName = attachmentFileName;
     }
 }
